@@ -19,9 +19,6 @@ Developed as part of **CSC 466: Data Communication and Computer Networks LAB** (
 - [Security & Traffic Management](#-security--traffic-management)
 - [Scalability & Future Growth Strategy](#-scalability--future-growth-strategy)
 - [Simulation & Verification Results](#-simulation--verification-results)
-- [Repository Structure](#-repository-structure)
-- [How to Run the Simulation](#-how-to-run-the-simulation)
-- [Author](#-author)
 
 ---
 
