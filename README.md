@@ -1,115 +1,189 @@
-# IUBAT Campus Hierarchical Network Design & Simulation
+# Enterprise Multi-Site Network Design: Inspire IT Solutions
 
-[![Cisco Packet Tracer](https://img.shields.io/badge/Cisco%20Packet%20Tracer-8.x-1BA0D7?logo=cisco&logoColor=white)](https://www.netacad.com/courses/packet-tracer)
-[![Course](https://img.shields.io/badge/Course-CSC%20466%20(CN%20Lab)-006699)](#)
-[![Institution](https://img.shields.io/badge/Institution-IUBAT-2E7D32)](#)
-[![Topology](https://img.shields.io/badge/Architecture-3--Tier%20Hierarchical%20LAN-orange)](#)
+![Course](https://img.shields.io/badge/Course-CSC%20465%3A%20Data%20Communication%20%26%20Computer%20Networks-00599C?style=flat-square)
+![Simulator](https://img.shields.io/badge/Simulation-Cisco%20Packet%20Tracer-1BA0D7?style=flat-square&logo=cisco&logoColor=white)
+![Architecture](https://img.shields.io/badge/Architecture-3--Tier%20Hierarchical%20%26%20Collapsed%20Core-2EA44F?style=flat-square)
+![Security](https://img.shields.io/badge/Security-IPsec%20VPN%20%7C%20SSL%20VPN%20%7C%20ACLs%20%7C%20WPA3-D73A49?style=flat-square)
 
-Design, implementation, and simulation of a scalable, secure three-tier hierarchical Local Area Network (LAN) for the **12th Floor of the Main Academic Building at International University of Business Agriculture and Technology (IUBAT)** using **Cisco Packet Tracer**[cite: 1, 6, 10, 14].
-
-Developed as part of **CSC 466: Data Communication and Computer Networks LAB** (Spring 2026) under the supervision of **Mahedi Hasan**, Lecturer, Department of Computer Science and Engineering, IUBAT[cite: 1, 6].
+A production-oriented enterprise network architecture and simulation for **Inspire IT Solutions**, a mid-sized software engineering firm with a **Dhaka Headquarters**, a **Chattogram Branch Office**, and a **distributed remote engineering team** across Bangladesh.
 
 ---
 
 ## 📋 Table of Contents
+
 - [Project Overview](#-project-overview)
-- [Network Architecture & Topology](#-network-architecture--topology)
-- [IP Addressing & VLAN Subnetting Plan](#-ip-addressing--vlan-subnetting-plan)
-- [Key Engineering & Design Decisions](#-key-engineering--design-decisions)
-- [Security & Traffic Management](#-security--traffic-management)
-- [Scalability & Future Growth Strategy](#-scalability--future-growth-strategy)
-- [Simulation & Verification Results](#-simulation--verification-results)
+- [Organizational Requirements](#-organizational-requirements)
+- [Network Architecture](#-network-architecture)
+- [Hardware Inventory](#-hardware-inventory)
+- [IP Addressing Plan](#-ip-addressing-plan)
+- [Inter-Office WAN & VPN](#-inter-office-wan--vpn)
+- [Security & Access Control](#-security--access-control)
+- [Known Limitations & Next Steps](#-known-limitations--next-steps)
 
 ---
 
 ## 🎯 Project Overview
 
-Modern academic and enterprise environments require deterministic traffic flow, logical departmental isolation, and room for seamless expansion[cite: 1, 10, 12]. This project models a complete physical and logical network infrastructure for IUBAT's 12th floor, bridging theoretical networking concepts—such as CIDR/VLSM subnetting, broadcast domain containment, and IEEE 802.1Q trunking—with hands-on Cisco IOS configuration and Packet Tracer validation[cite: 1, 3, 10, 11].
+Modern software organizations need isolated broadcast domains, predictable bandwidth, and encrypted wide-area communication rather than a flat, unsegmented LAN. This project delivers an end-to-end design covering:
 
-### Core Objectives
-* **Hierarchical Topology Design:** Build a structured Core, Distribution, and Access layer tree architecture supporting 32 end-user workstations across four distinct departmental zones[cite: 10, 11, 14].
-* **Logical Segmentation:** Isolate academic and administrative departments into separate broadcast domains using four VLANs (`VLAN 10`, `VLAN 20`, `VLAN 30`, and `VLAN 40`)[cite: 10, 14, 15].
-* **Inter-VLAN & Perimeter Routing:** Configure **Router-on-a-Stick** on the perimeter router to manage inter-VLAN policy and external web server access (`200.10.10.0/24`)[cite: 10, 11, 14].
-* **Scalability & Reliability:** Engineer IP addressing and switch port capacity to accommodate **at least 20% future device growth** without requiring architectural redesign[cite: 1, 11, 17, 18].
+- Physical and logical topology
+- IPv4 Variable Length Subnet Masking (VLSM) and IPv6 dual-stack readiness
+- Site-to-site IPsec VPN and remote-access SSL VPN
+- Extended ACL-based firewalling
+- Segmented enterprise wireless (staff vs. guest)
+- QoS using Class-Based Weighted Fair Queuing (CBWFQ)
 
----
-
-## 🏗️ Network Architecture & Topology
-
-The network follows a **three-tier hierarchical tree topology** designed to minimize latency, localize Layer 2 switching, and simplify troubleshooting[cite: 10, 12, 13, 14]:
-
-1. **Perimeter / Routing Layer (`Router0`):**
-   * Acts as the gateway between internal VLANs and the external simulated public network (`200.10.10.0/24`)[cite: 10, 11, 14].
-   * Configured with **Router-on-a-Stick** using IEEE 802.1Q sub-interfaces over a single physical trunk link to route traffic across departmental VLANs[cite: 10, 14].
-2. **Core Layer (`Switch2`):**
-   * Serves as the high-speed switching backbone of the 12th floor, aggregating traffic between the perimeter router and the two distribution switches[cite: 10, 14].
-3. **Distribution Layer (`Switch3` & `Switch4`):**
-   * Bifurcates the 12th floor physically and logically into **West** and **East** zones[cite: 10, 11].
-   * Passes tagged VLAN traffic down to access-layer switches over 802.1Q trunk links[cite: 10, 14].
-4. **Access Layer (`Switch10`, `Switch20`, `Switch30`, `Switch40`):**
-   * Four edge switches located across four lab/departmental zones (`LabEastA`, `LabEastB`, `LabWestA`, `LabWestB`)[cite: 10, 11].
-   * Each switch connects **8 workstations** via FastEthernet access ports (`Fa0/1–Fa0/8`), totaling **32 client PCs**, with uplink trunking on `Fa0/9`[cite: 10, 14].
-
-> **Interactive Topology Diagram:** [View Full Architecture on Lucidchart](https://lucid.app/lucidchart/c5288890-36a1-4716-a0f7-dd8edbe65dbb/edit?invitationId=inv_72f0ba73-d0ba-4d74-87cd-8ccdcf888dfe&page=0_0#) | Local copy available at [`diagrams/network-topology-diagram.pdf`](diagrams/network-topology-diagram.pdf)[cite: 2, 5].
+**🔗 Interactive topology diagram:** [View on Lucidchart](https://lucid.app/lucidchart/5812536b-1e8c-47ea-b60f-5fec269e592f/edit?invitationId=inv_436c4496-539e-48d8-bd87-4c4686097a27&page=0_0#)
 
 ---
 
-## 🌐 IP Addressing & VLAN Subnetting Plan
+## 🏢 Organizational Requirements
 
-The internal network operates on the private IPv4 address block **`192.168.12.0/26`** with a subnet mask of **`255.255.255.192`** and default gateway **`192.168.12.1`**[cite: 14, 15].
+Every department includes a **mandatory 20% capacity buffer** to support two years of projected growth.
 
-### Subnet Mathematics
-$$\text{Total IP Addresses} = 2^{(32 - 26)} = 2^6 = 64$$
-$$\text{Usable Host Addresses} = 64 - 2 = 62 \text{ hosts}$$
-
-### Departmental VLAN Allocation Table
-
-| Department | VLAN ID | Access Switch Ports | Subnet Mask | Assigned IP Range | Default Gateway |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Human Resources (HR)** | `VLAN 10` | `Fa0/1 – Fa0/8` | `255.255.255.192` | `192.168.12.2 – 192.168.12.10` | `192.168.12.1` |
-| **Accounts Department** | `VLAN 20` | `Fa0/1 – Fa0/8` | `255.255.255.192` | `192.168.12.11 – 192.168.12.18` | `192.168.12.1` |
-| **IT Department** | `VLAN 30` | `Fa0/1 – Fa0/8` | `255.255.255.192` | `192.168.12.19 – 192.168.12.26` | `192.168.12.1` |
-| **Administration Department** | `VLAN 40` | `Fa0/1 – Fa0/8` | `255.255.255.192` | `192.168.12.27 – 192.168.12.33` | `192.168.12.1` |
-
-* **External Web Server Simulation Network:** `200.10.10.0/24` (connected to an alternate perimeter router interface to test external HTTP/ICMP reachability)[cite: 11].
+| Location | Department / Zone | Base Devices | 2-Year Target (+20%) | Primary Function |
+| :--- | :--- | :---: | :---: | :--- |
+| **Dhaka (HQ)** | Administration | 20 | 24 | Executive and administrative workstations |
+| **Dhaka (HQ)** | Development | 50 | 60 | High-throughput software engineering nodes |
+| **Dhaka (HQ)** | Testing | 30 | 36 | Isolated QA and test execution environments |
+| **Dhaka (HQ)** | Central Data Center | Servers | Scalable | Code repositories, build engines, shared apps |
+| **Chattogram** | Sales & Marketing | 20 | 24 | Client acquisition and digital asset management |
+| **Chattogram** | Customer Support | 30 | 36 | High-concurrency external helpdesk operations |
+| **Chattogram** | Local Storage Array | NAS | Scalable | On-premise snapshots and local branch data |
+| **Remote (BD)** | Distributed Developers | 10 | 12+ | Remote access to the Dhaka Data Center |
 
 ---
 
-## ⚙️ Key Engineering & Design Decisions
+## 🏗️ Network Architecture
 
-* **Static IPv4 Addressing over DHCP:** Chosen for academic lab workstations to maintain deterministic 1-to-1 MAC-to-IP mapping per physical switch port, eliminate DHCP DORA broadcast overhead during simultaneous lab boot-ups, and enforce predictable Layer 3 Access Control Lists (ACLs)[cite: 11, 12].
-* **IPv4-Only Deployment:** Selected over IPv6 or dual-stack configurations because a `/26` IPv4 block comfortably supports all 32 endpoints plus expansion headroom while avoiding dual-stack complexity on existing lab hardware[cite: 15].
-* **IEEE 802.1Q Trunking:** Configured across all uplinks between Access, Distribution, Core switches, and the Perimeter Router (`VLANs 10, 20, 30, 40`) to preserve VLAN tagging without packet loss[cite: 10, 14].
+### Dhaka Headquarters: Three-Tier Hierarchical Campus LAN
 
----
+| Layer | Responsibilities |
+| :--- | :--- |
+| **Core** | High-speed, low-latency switching across the enterprise spine with minimal packet-inspection overhead |
+| **Distribution** | Inter-VLAN routing, ACL policy enforcement, QoS marking, and path redundancy |
+| **Access** | End-user and wireless AP connectivity, IEEE 802.1Q VLAN tagging, Layer 2 port security |
 
-## 🔒 Security & Traffic Management
+### Chattogram Branch: Collapsed Core
 
-* **Broadcast Containment & Departmental Isolation:** Each VLAN forms an independent broadcast domain, preventing ARP storms and unauthorized Layer 2 snooping across departments[cite: 11, 15].
-* **Controlled Inter-VLAN Communication:** Devices in different VLANs cannot communicate directly at Layer 2; all cross-departmental traffic must traverse `Router0`, enabling centralized policy enforcement and extended ACL filtering[cite: 3, 15].
-* **Dedicated External Server Zone:** Public-facing web server traffic (`200.10.10.0/24`) is isolated on a separate router interface so internal lab hosts remain shielded from direct external exposure[cite: 10, 11].
+A cost-optimized design that merges core and distribution functions on multilayer switches while preserving full departmental fault isolation.
 
----
+### Wireless
 
-## 📈 Scalability & Future Growth Strategy
-
-The architecture exceeds the **20% future expansion requirement** at both the addressing and hardware layers[cite: 11, 17]:
-* **IP Address Headroom:** Out of **62 usable host IPs** in `192.168.12.0/26`, 33 addresses (1 gateway + 32 workstations) are currently allocated, leaving **29 unallocated host IPs (~46.8% spare IP capacity)** ready for immediate onboarding without re-subnetting[cite: 10, 14, 15, 17].
-* **Hardware & Port Headroom:** Each 24-port Cisco switch uses 8 access ports and 1–2 trunk ports, leaving over 60% of physical FastEthernet ports available for additional PCs, access points, or extra access-layer switches[cite: 14, 17, 18].
-* **Diagnostic & Monitoring Commands:** Verified operational health using standard Cisco IOS CLI diagnostics:
-  * `show vlan brief` — Verify VLAN creation and port assignments[cite: 17].
-  * `show interfaces trunk` — Confirm 802.1Q trunk encapsulation and allowed VLAN lists[cite: 17].
-  * `show ip interface brief` — Validate sub-interface status and IP bindings[cite: 17].
-  * `ping` / PDU Simulation — Test end-to-end ICMP reachability[cite: 16, 17].
+Ceiling-mounted dual-band access points are centrally managed by a wireless LAN controller, separating internal staff traffic from guest traffic (Guest VLAN 70).
 
 ---
 
-## 🧪 Simulation & Verification Results
+## 🧰 Hardware Inventory
 
-The network was built and stress-tested in **Cisco Packet Tracer** using PDU packet-tracing scenarios[cite: 16, 17]:
+| Role | Model | Purpose |
+| :--- | :--- | :--- |
+| Edge gateway router | Cisco ISR 4331/K9 | WAN termination, stateful ACL filtering, hardware-accelerated IPsec (Dhaka and Chattogram) |
+| Core / distribution switch | Cisco Catalyst 3650-24TS-E | Line-rate Layer 3 inter-VLAN routing |
+| Access switch | Cisco Catalyst 2960 Plus | 802.1Q trunking, sticky-MAC port security |
+| Wireless access point | Cisco Aironet 1852i | Dual-band staff/guest wireless |
+| Wireless controller | Cisco WLC 3504 | Central AP management and SSID segmentation |
 
-| Test Case | Source $\rightarrow$ Destination | Expected Behavior | Simulation Result |
-| :--- | :--- | :--- | :---: |
-| **1. Intra-VLAN Connectivity** | `PC1` (`VLAN 10`) $\rightarrow$ `PC3` (`VLAN 10`) | Direct Layer 2 switching via CAM table | ✅ **Successful** (`0.000s`)[cite: 13, 17] |
-| **2. VLAN Isolation (Pre-Routing)** | `PC8` (`VLAN 20`) $\rightarrow$ `PC1` (`VLAN 10`) | Blocked at Layer 2 across separate VLANs | ✅ **Isolated / Failed**[cite: 15, 17] |
-| **3. Inter-VLAN Routing** | Cross-VLAN traffic via `Router0` | Routed via 802.1Q Router-on-a-Stick sub-interfaces | ✅ **Successful**[cite: 14, 18] |
+---
+
+## 🌐 IP Addressing Plan
+
+### IPv4 VLSM Allocation
+
+Base block: `192.168.12.0/24`, plus `192.168.13.0/24` for data center and storage.
+
+| Site | Segment | VLAN | Base Hosts | Required (+20%) | Mask | Usable | Network | Host Range |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
+| Dhaka HQ | Development | 20 | 50 | 60 | `/26` | 62 | `192.168.12.0/26` | `.1 – .62` |
+| Dhaka HQ | Testing (QA) | 30 | 30 | 36 | `/26` | 62 | `192.168.12.64/26` | `.65 – .126` |
+| Chattogram | Customer Support | 60 | 30 | 36 | `/26` | 62 | `192.168.12.128/26` | `.129 – .190` |
+| Dhaka HQ | Administration | 10 | 20 | 24 | `/27` | 30 | `192.168.12.192/27` | `.193 – .222` |
+| Chattogram | Sales & Marketing | 50 | 20 | 24 | `/27` | 30 | `192.168.12.224/27` | `.225 – .254` |
+| Dhaka HQ | Central Data Center | 40 | Servers | n/a | `/28` | 14 | `192.168.13.0/28` | `.1 – .14` |
+| Chattogram | Local Storage Array | 65 | NAS | n/a | `/29` | 6 | `192.168.13.16/29` | `.17 – .22` |
+| Remote | SSL VPN Client Pool | n/a | 10 | 12+ | `/24` | 254 | `10.10.12.0/24` | Dynamic pool |
+| Both | Guest Wireless | 70 | n/a | n/a | TBD | TBD | TBD | TBD |
+
+### IPv6 Dual-Stack Plan
+
+A `/64` is assigned per VLAN under the organization prefix `2001:DB8:12::/48` (the `2001:DB8::/32` documentation range, used here for simulation).
+
+| Site / Scope | Block | VLAN | Segment | Prefix |
+| :--- | :--- | :---: | :--- | :--- |
+| Dhaka | `2001:DB8:12:0000::/52` | 10 | Administration | `2001:DB8:12:10::/64` |
+| Dhaka | | 20 | Development | `2001:DB8:12:20::/64` |
+| Dhaka | | 30 | Testing | `2001:DB8:12:30::/64` |
+| Dhaka | | 40 | Central Data Center | `2001:DB8:12:40::/64` |
+| Chattogram | `2001:DB8:12:1000::/52` | 50 | Sales & Marketing | `2001:DB8:12:1050::/64` |
+| Chattogram | | 60 | Customer Support | `2001:DB8:12:1060::/64` |
+| Chattogram | | 65 | Local Storage Array | `2001:DB8:12:1065::/64` |
+| Both sites | n/a | 70 | Guest Wireless | `2001:DB8:12:7000::/64` |
+
+---
+
+## 🔗 Inter-Office WAN & VPN
+
+Dedicated point-to-point leased lines and MPLS were evaluated against cost, scalability, and ISP redundancy. **Site-to-site IPsec VPN over business broadband** was selected to link Dhaka and Chattogram.
+
+### ISAKMP Phase 1 (IKE) Policy
+
+| Parameter | Value |
+| :--- | :--- |
+| Encryption | AES-256 |
+| Integrity hash | SHA-256 |
+| Authentication | Pre-shared key (PSK) |
+| Key exchange | Diffie-Hellman Group 14 (2048-bit) |
+| SA lifetime | 86,400 seconds (24 hours) |
+
+### IPsec Phase 2 Transform Set
+
+| Parameter | Value |
+| :--- | :--- |
+| Protocol | ESP |
+| Cipher / integrity | `esp-aes` + `esp-sha256-hmac` |
+| Crypto ACL | Matches inter-office subnet traffic between Dhaka and Chattogram so it travels only through the encrypted tunnel |
+
+### Remote Access
+
+Remote developers connect through an **SSL VPN gateway** and receive addresses from the `10.10.12.0/24` pool to reach the Dhaka Data Center.
+
+---
+
+## 🛡️ Security & Access Control
+
+### Data Center Edge Firewall (Extended ACL)
+
+An extended ACL on the Dhaka gateway protects the server subnet `192.168.13.0/28`. Administration and Development are permitted; everything else, including Testing and Guest, is denied access to the servers.
+
+```ios
+ip access-list extended DATA_CENTER_FIREWALL
+ remark Permit Administration workstations
+ permit ip 192.168.12.192 0.0.0.31 192.168.13.0 0.0.0.15
+ remark Permit Development workstations
+ permit ip 192.168.12.0 0.0.0.63 192.168.13.0 0.0.0.15
+ remark Deny all other sources (Testing, Guest, etc.) to the servers
+ deny ip any 192.168.13.0 0.0.0.15
+ remark Permit all remaining traffic
+ permit ip any any
+exit
+
+interface GigabitEthernet0/0/0.40
+ ip access-group DATA_CENTER_FIREWALL out
+exit
+```
+
+### Additional Controls
+
+- **Layer 2:** 802.1Q segmentation and sticky-MAC port security on access switches
+- **Wireless:** WPA3 with separate staff and guest SSIDs
+- **WAN:** AES-256 / SHA-256 IPsec between sites
+- **QoS:** CBWFQ to prioritize business-critical traffic
+
+---
+
+## 🚧 Known Limitations & Next Steps
+
+- **Guest VLAN 70** has no IPv4 subnet yet; assign one (for example `192.168.14.0/24`).
+- **Chattogram and VPN access to the data center:** the ACL above denies every source not explicitly permitted, which also blocks the Chattogram subnets and the `10.10.12.0/24` VPN pool. If remote developers and branch staff need server access, add `permit` entries for them before the `deny`.
+- **QoS (CBWFQ) and wireless configuration** are described at design level only; add class maps, policy maps, and SSID settings once finalized.
+- **Crypto ACL and tunnel configs** should be added as IOS snippets for reproducibility in Packet Tracer.
